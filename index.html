@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Rising Stock reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root {
+  --ink: #111827; --ink-2: #4b5563; --ink-3: #8b93a1;
+  --paper: #ffffff; --wash: #f6f7f9; --line: #e8eaee;
+  --ready: #2457d6; --team: #7c5cc4; --client: #c27a12; --stop: #c9372c; --done: #1f8a55;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+       font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: var(--ink); text-decoration-color: #c5cad3; text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--ink); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ready); outline-offset: 2px; border-radius: 6px; }
+[hidden] { display: none !important; }
+.top-in, main { max-width: 920px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+
+.top-in { padding-top: 18px; padding-bottom: 6px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.brand { font-weight: 600; letter-spacing: -0.01em; }
+.tabs { display: flex; gap: 18px; }
+.tabs button { background: none; border: 0; padding: 4px 0; color: var(--ink-3); font-weight: 500; border-bottom: 2px solid transparent; }
+.tabs button:hover { color: var(--ink); }
+.tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.who { margin-left: auto; font-size: 13px; color: var(--ink-3); }
+.who button { background: none; border: 0; padding: 0; margin-left: 12px; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-decoration-color: #c5cad3; text-underline-offset: 3px; }
+
+main { padding-top: 26px; padding-bottom: 96px; }
+
+.period { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 22px; }
+.period h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; margin: 0 10px 0 0; }
+.step { width: 32px; height: 32px; border: 0; border-radius: 16px; background: none; font-size: 20px; line-height: 1; color: var(--ink-3); }
+.step:hover { background: var(--wash); color: var(--ink); }
+.fresh { margin-left: auto; font-size: 13px; color: var(--ink-3); display: flex; align-items: center; gap: 12px; }
+.btn { border: 0; background: var(--wash); border-radius: 18px; padding: 7px 14px; font-weight: 500; font-size: 14px; }
+.btn:hover { background: #eceef2; }
+.fresh .btn { color: var(--ink-2); }
+.btn.go { background: var(--ink); color: #fff; padding: 8px 18px; }
+.btn.go:hover { background: #000; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* where every started month stands: one thin line in proportion, with the counts under it */
+.track { display: flex; gap: 3px; height: 6px; }
+.track i { display: block; border-radius: 3px; min-width: 6px; background: var(--c); transition: opacity .15s; }
+.track i.dim { opacity: .18; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 12px; }
+.legend button { background: none; border: 0; padding: 2px 0; display: flex; align-items: baseline; gap: 7px; color: var(--ink-2); font-size: 14px; }
+.legend button b { color: var(--ink); font-weight: 600; font-size: 16px; }
+.legend button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); align-self: center; }
+.legend button:hover, .legend button.on { color: var(--ink); }
+.legend button.on { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.legend button.dim { opacity: .45; }
+.c-ready { --c: var(--ready); } .c-review { --c: var(--team); } .c-client { --c: var(--client); } .c-stop { --c: var(--stop); } .c-done { --c: var(--done); }
+.flow-empty { color: var(--ink-2); max-width: 60ch; }
+.summary { margin: -12px 0 22px; color: var(--ink-2); font-size: 15px; }
+.scope { display: inline-flex; gap: 2px; background: var(--wash); border-radius: 18px; padding: 3px; margin-right: 4px; }
+.scope button { border: 0; background: none; border-radius: 15px; padding: 5px 12px; font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+.scope button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(17,24,39,.08), 0 0 0 1px rgba(17,24,39,.04); }
+
+/* how it works */
+.guide { max-width: 720px; }
+.guide h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.15; margin: 0 0 8px; }
+.guide .lede { color: var(--ink-2); margin: 0 0 22px; font-size: 16px; }
+.jump { display: inline-flex; gap: 2px; background: var(--wash); border-radius: 18px; padding: 3px; margin-bottom: 34px; flex-wrap: wrap; }
+.jump button { border: 0; background: none; border-radius: 15px; padding: 6px 14px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.jump button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(17,24,39,.08), 0 0 0 1px rgba(17,24,39,.04); }
+.guide h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 4px; }
+.guide .who-line { color: var(--ink-3); margin: 0 0 18px; font-size: 14px; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding: 0 0 18px 40px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 13px; background: var(--wash);
+                    color: var(--ink-2); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.steps b { display: block; font-weight: 600; margin-bottom: 1px; }
+.steps span { color: var(--ink-2); font-size: 14.5px; }
+.tip { border-left: 3px solid var(--ready); padding: 2px 0 2px 14px; color: var(--ink-2); font-size: 14.5px; margin: 6px 0 0; }
+.tl { list-style: none; margin: 0; padding: 0; position: relative; }
+.tl::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.tl > li { position: relative; padding: 0 0 22px 32px; }
+.tl > li::before { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border-radius: 7px; background: var(--paper); border: 2px solid var(--c, var(--ink-3)); }
+.tl .when { font-size: 13px; color: var(--ink-3); }
+.tl .what { font-weight: 600; margin: 1px 0 2px; }
+.tl .why { color: var(--ink-2); font-size: 14.5px; }
+.tl details { margin-top: 8px; }
+.tl summary { cursor: pointer; font-size: 14px; color: var(--ink-2); text-decoration: underline; text-decoration-color: #c5cad3; text-underline-offset: 3px; width: max-content; }
+.tl summary:hover { color: var(--ink); }
+.mail { margin-top: 10px; border-radius: 12px; background: var(--wash); padding: 16px 18px; font-size: 14px; }
+.mail .subj { font-weight: 600; margin-bottom: 10px; }
+.mail .subj small { display: block; font-weight: 400; color: var(--ink-3); font-size: 12.5px; margin-bottom: 2px; }
+.mail pre { margin: 0; white-space: pre-wrap; font: inherit; color: var(--ink-2); line-height: 1.55; }
+.part { padding-top: 6px; margin-bottom: 44px; scroll-margin-top: 20px; }
+
+/* an empty month: how a month moves, then who is waiting to start */
+.howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 6px 0 8px; padding: 26px 0 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.howto div { position: relative; padding-top: 34px; }
+.howto b { position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 12px; background: var(--wash); color: var(--ink-2); font-size: 13px; font-weight: 600;
+           display: flex; align-items: center; justify-content: center; }
+.howto h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
+.howto p { margin: 0; color: var(--ink-2); font-size: 14px; max-width: 34ch; }
+.waiting { margin-top: 30px; }
+.waiting h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+.waiting h2 em { font-style: normal; font-weight: 400; color: var(--ink-3); margin-left: 6px; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 28px; }
+.people div { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.people span { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+
+.tools { display: flex; gap: 14px; align-items: center; margin: 26px 0 0; flex-wrap: wrap; }
+.tools input { flex: 1 1 220px; max-width: 280px; border: 0; border-bottom: 1px solid var(--line); padding: 6px 0; background: none; outline: none; }
+.tools input:focus { border-bottom-color: var(--ink); }
+.tools input::placeholder { color: var(--ink-3); }
+.tools .link { background: none; border: 0; padding: 0; color: var(--ink-2); font-size: 14px; text-decoration: underline; text-decoration-color: #c5cad3; text-underline-offset: 3px; }
+.note { padding: 2px 0 2px 14px; margin-bottom: 20px; font-size: 14px; border-left: 3px solid var(--ready); color: var(--ink-2); max-width: 70ch; }
+.note.err { border-left-color: var(--stop); color: var(--ink); }
+
+.group { margin-top: 34px; }
+.group h2 { font-size: 13px; font-weight: 400; margin: 0 0 2px; color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
+.group h2::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--ink-3)); flex: none; }
+.group h2 span { color: var(--ink); font-weight: 600; font-size: 15px; white-space: nowrap; }
+.group h2 em { font-style: normal; }
+.item { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) auto; gap: 6px 20px; padding: 16px 0; align-items: center; }
+.item + .item { border-top: 1px solid var(--line); }
+.name { font-weight: 600; font-size: 16px; letter-spacing: -0.005em; }
+.sub { font-size: 13px; color: var(--ink-3); }
+.sub.warn { color: var(--client); }
+.links { display: flex; gap: 16px; font-size: 14px; flex-wrap: wrap; }
+.act { text-align: right; min-width: 128px; }
+.tag { font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.tag::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: var(--ink-3); vertical-align: 1px; }
+.tag.ok::before { background: var(--done); } .tag.wait::before { background: var(--client); } .tag.stop::before { background: var(--stop); }
+.meter { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 6px; max-width: 200px; }
+.meter i { display: block; height: 100%; background: var(--client); border-radius: 2px; }
+.meter.full i { background: var(--done); }
+.check { grid-column: 1 / -1; border-left: 3px solid var(--client); padding: 2px 0 2px 14px; margin-top: 4px; font-size: 13.5px; color: var(--ink-2); }
+.check b { color: var(--ink); font-weight: 600; }
+.check pre { white-space: pre-wrap; margin: 6px 0; font: inherit; color: var(--ink); }
+.quiet summary { cursor: pointer; padding: 6px 0; color: var(--ink-3); font-size: 14px; }
+.quiet summary:hover { color: var(--ink); }
+.quiet .names { padding: 8px 0 0; columns: 3 190px; font-size: 14px; color: var(--ink-2); }
+.quiet .names div { break-inside: avoid; padding: 2px 0; }
+.empty { padding: 30px 0; color: var(--ink-2); }
+
+.skel .bar { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 37%, #eef0f3 63%); background-size: 400% 100%; animation: sh 1.3s ease infinite; }
+@keyframes sh { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .skel .bar { animation: none; } .track i, .toast { transition: none; } }
+
+.gate { max-width: 400px; margin: 14vh auto 0; }
+.gate h1 { font-size: 30px; font-weight: 600; margin: 0 0 8px; letter-spacing: -0.025em; line-height: 1.15; }
+.gate p { color: var(--ink-2); margin: 0 0 24px; }
+
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; align-items: end; margin-bottom: 10px; }
+.form label { display: block; font-size: 13px; color: var(--ink-3); margin-bottom: 2px; }
+.form input, .form select { width: 100%; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 6px 0; background: none; outline: none; }
+.form input:focus, .form select:focus { border-bottom-color: var(--ink); }
+table { width: 100%; border-collapse: collapse; margin-top: 22px; }
+th, td { text-align: left; padding: 12px 14px 12px 0; border-top: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+th { border-top: 0; font-weight: 500; color: var(--ink-3); font-size: 13px; padding-bottom: 6px; }
+.scroll { overflow-x: auto; }
+
+dialog { border: 0; border-radius: 16px; padding: 26px 26px 22px; max-width: 440px; width: calc(100% - 32px); box-shadow: 0 24px 70px rgba(17,24,39,.22), 0 0 0 1px rgba(17,24,39,.06); color: var(--ink); }
+dialog::backdrop { background: rgba(17,24,39,.28); backdrop-filter: blur(2px); }
+dialog h3 { margin: 0 0 12px; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+dialog p { margin: 0 0 10px; color: var(--ink-2); }
+dialog .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+dialog pre { background: var(--wash); border-radius: 10px; padding: 12px; font-size: 12.5px; white-space: pre-wrap; margin: 6px 0 0; font-family: inherit; color: var(--ink-2); }
+
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 22px;
+         font-size: 14px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100% - 32px); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 720px) {
+  .top-in, main { padding-left: 18px; padding-right: 18px; }
+  .period h1 { font-size: 25px; flex: 1; }
+  .fresh { margin-left: 0; width: 100%; justify-content: space-between; margin-top: 6px; }
+  .item { grid-template-columns: 1fr; gap: 8px; }
+  .howto { grid-template-columns: 1fr; gap: 20px; }
+  .guide h1 { font-size: 25px; }
+  .tabs { gap: 14px; }
+  .summary { margin-top: -6px; }
+  .summary .scope { display: flex; width: max-content; margin-bottom: 10px; }
+  .act { text-align: left; }
+  .who { width: 100%; margin-left: 0; }
+  .group h2 { flex-wrap: wrap; row-gap: 0; }
+  .group h2 em { flex-basis: 100%; }
+}
+</style>
+</head>
+<body>
+<header><div class="top-in">
+  <div class="brand">Rising Stock reports</div>
+  <nav class="tabs" id="tabs" hidden>
+    <button class="on" data-view="board">Reports</button>
+    <button data-view="guide">How it works</button>
+    <button data-view="staff" id="tabStaff" hidden>Staff access</button>
+  </nav>
+  <div class="who" id="who" hidden></div>
+</div></header>
+<main id="app"></main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="errDlg"><h3 id="errTitle"></h3>
+  <p id="errWhat"></p>
+  <p><b>What you can do:</b> <span id="errTodo"></span></p>
+  <div class="sub" style="margin-top:14px">If it keeps happening, send this to the administrator:</div>
+  <pre id="errRef"></pre>
+  <div class="row"><button class="btn" id="errCopy">Copy details</button><button class="btn go" id="errOk">OK</button></div></dialog>
+<dialog id="dlg"><h3 id="dlgTitle"></h3><div id="dlgBody"></div>
+  <div class="row"><button class="btn" id="dlgNo">Cancel</button><button class="btn go" id="dlgYes">Approve</button></div></dialog>
+
+<script>
+// The Rising Stock bridge. Not a secret: every call carries the signed-in person's Google token,
+// and the bridge checks it and the Staff list before doing anything. No client data lives on
+// this page or its host; everything shown is fetched after sign-in.
+var BRIDGE = 'https://script.google.com/macros/s/AKfycbyBRlVzP-eCorXSzmrLCwZsH3WDNVKq3b3U40K54yy6cMmHLKmAqboLnLYPgg_ltTEDVQ/exec';
+// Google sign-in client for this page (Google Cloud > Credentials > OAuth client, Web). Not a
+// secret. The bridge property DASH_AUDIENCE must list it.
+var CLIENT_ID = '21586645839-as3s1rj64b2f7d6ptt0l6948ortp58eb.apps.googleusercontent.com';
+
+var FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfi2KClFgOZNndkBAfJbRkkhnE1iGGkPK-RfpCCkgmaZnHcag/viewform';
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var state = { view: 'board', year: null, month: null, filter: '', find: '', mine: null, board: null, me: null, staff: null, loadedAt: 0, seq: 0 };
+var app = document.getElementById('app');
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function link(url, text) { return /^https:\/\//.test(String(url)) ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + text + '</a>' : ''; }
+
+// ------------------------------------------------------------------ sign-in
+var tok = { value: null, exp: 0 };
+function claims(jwt) {
+  try { var p = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(p)))); } catch (e) { return {}; }
+}
+function keepToken(jwt) {
+  var c = claims(jwt);
+  tok = { value: jwt, exp: (Number(c.exp) || 0) * 1000 };
+  try { sessionStorage.setItem('rs.tok', jwt); } catch (e) {}
+}
+function tokenGood() { return tok.value && Date.now() < tok.exp - 60000; }
+function onCredential(resp) {           // Google calls this after sign-in
+  if (!resp || !resp.credential) return;
+  keepToken(resp.credential);
+  start();
+}
+function gate(msg) {
+  $('tabs').hidden = true; $('who').hidden = true;
+  app.innerHTML = '<div class="gate"><h1>Sign in to see reports</h1>'
+    + '<p>' + esc(msg || 'Use the Google account your administrator added to the staff list.') + '</p><div id="gbtn"></div>'
+    + '<p class="sub" style="margin-top:28px"><a href="/privacy/">Privacy</a></p></div>';
+  if (!CLIENT_ID) { $('gbtn').innerHTML = '<div class="note err">Sign-in is not set up yet. Tell the administrator (RS-104).</div>'; return; }
+  var tries = 0;
+  (function draw() {
+    if (!(window.google && google.accounts && google.accounts.id)) { if (tries++ < 100) setTimeout(draw, 100); return; }
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: onCredential, auto_select: true, use_fedcm_for_prompt: true });
+    if ($('gbtn')) google.accounts.id.renderButton($('gbtn'), { theme: 'filled_blue', size: 'large', text: 'signin_with', shape: 'rectangular' });
+    google.accounts.id.prompt();
+  })();
+}
+function signOut() {
+  try { sessionStorage.clear(); } catch (e) {}
+  tok = { value: null, exp: 0 }; state.board = null; state.me = null;
+  if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+  gate('You are signed out.');
+}
+
+// ------------------------------------------------------------------ calls
+function call(action, args) {
+  if (!tokenGood()) {
+    gate('Your sign-in ran out. Sign in again to continue.');
+    var e0 = new Error('sign-in'); e0.quiet = true; return Promise.reject(e0);
+  }
+  var body = Object.assign({ action: action, idToken: tok.value }, args || {});
+  return fetch(BRIDGE, { method: 'POST', body: JSON.stringify(body) })      // text/plain: no preflight
+    .then(function (r) { return r.json(); }, function () {
+      return { ok: false, code: 'RS-403', title: 'Could not reach Rising Stock',
+               what: 'Your browser could not connect to the Rising Stock system.', todo: 'Check your internet, wait a minute, and try again.' };
+    }).then(function (out) {
+      if (!out.ok) {
+        var e = new Error(out.title || 'Something went wrong'); e.info = out; e.action = action; e.args = args;
+        if (/^RS-10[13]/.test(String(out.code || out.ref || ''))) { tok = { value: null, exp: 0 }; try { sessionStorage.removeItem('rs.tok'); } catch (x) {} }
+        throw e;
+      }
+      return out;
+    });
+}
+
+function showError(e) {
+  if (e && e.quiet) return;
+  var i = (e && e.info) || { code: 'RS-499', title: 'Something unexpected went wrong',
+           what: 'The page ran into a problem it does not have a name for yet.', todo: 'Reload the page and try again.' };
+  var args = e && e.args ? Object.keys(e.args).filter(function (k) { return k !== 'fingerprint' && k !== 'staff'; })
+                            .map(function (k) { return k + ' ' + e.args[k]; }).join(', ') : '';
+  var details = 'Reference: ' + (i.ref || i.code) + '\n' + 'Problem: ' + i.title + '\n'
+    + 'Who: ' + ((state.me && state.me.email) || i.who || 'not signed in yet') + '\n' + 'When: ' + new Date().toLocaleString() + '\n'
+    + 'Page: ' + (state.view === 'staff' ? 'Staff access' : 'Reports, ' + MONTHS[(state.month || 1) - 1] + ' ' + state.year) + '\n'
+    + 'Doing: ' + ({ 'dash.board': 'loading the reports', 'dash.approve': 'approving a report', 'dash.staff': 'loading staff access',
+                     'dash.saveStaff': 'saving staff access' }[e && e.action] || (e && e.action) || 'opening the page') + (args ? ' (' + args + ')' : '');
+  $('errTitle').textContent = i.title; $('errWhat').textContent = i.what || ''; $('errTodo').textContent = i.todo || '';
+  $('errRef').textContent = details;
+  var d = $('errDlg');
+  $('errOk').onclick = function () { d.close(); };
+  $('errCopy').textContent = 'Copy details';
+  $('errCopy').onclick = function () {
+    var pick = function () { var r = document.createRange(); r.selectNodeContents($('errRef')); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+    if (navigator.clipboard) navigator.clipboard.writeText(details).then(function () { $('errCopy').textContent = 'Copied'; }, pick); else pick();
+  };
+  if (!d.open) d.showModal();
+}
+
+// ------------------------------------------------------------------ small helpers
+function toast(text) {
+  var t = $('toast'); t.textContent = text; t.classList.add('on');
+  clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.classList.remove('on'); }, 3500);
+}
+function when(iso) { if (!iso) return ''; var d = new Date(iso); return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+function money(v) { var n = Number(String(v).replace(/[$,]/g, '')); return v === '' || isNaN(n) || n <= 0 ? '' : '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function ago(t) { var s = Math.round((Date.now() - t) / 1000); return s < 50 ? 'just now' : s < 3300 ? Math.round(s / 60) + ' min ago' : 'over an hour ago'; }
+function cacheKey() { return 'rs.board.' + state.year + '-' + state.month; }
+
+// The five places a started month can be, in the order work moves. A month with no statements
+// uploaded yet is not on the bar; those clients are listed at the bottom.
+var LANES = [
+  { id: 'ready',  cls: 's-ready',  title: 'Ready to approve',    hint: 'Check the report, then approve it.', stages: ['Ready to approve'] },
+  { id: 'review', cls: 's-review', title: 'With the team',       hint: 'A rep has lines to place before this can be approved.', stages: ['Rep review'] },
+  { id: 'client', cls: 's-client', title: 'Waiting on client',   hint: 'The client is filling in their categorizer.', stages: ['Waiting on client'] },
+  { id: 'stop',   cls: 's-stop',   title: 'Needs attention',     hint: 'Stopped or paused. Read the note on each one.', stages: ['Stopped', 'Paused (balance)'] },
+  { id: 'done',   cls: 's-done',   title: 'Approved',            hint: '', stages: ['Approved - draft saved', 'Sent'] }
+];
+function laneOf(stage) { for (var i = 0; i < LANES.length; i++) if (LANES[i].stages.indexOf(stage) >= 0) return LANES[i].id; return 'none'; }
+
+// ------------------------------------------------------------------ reports board
+function skeleton() {
+  var one = '<div class="item"><div><div class="bar" style="width:46%"></div><div class="bar" style="width:70%;margin-top:9px;height:10px"></div></div><div><div class="bar" style="width:60%"></div></div><div class="bar" style="width:90px;height:30px"></div></div>';
+  return '<div class="group skel">' + one + one + one + '</div>';
+}
+function loadBoard(quiet) {
+  var seq = ++state.seq;
+  if (!quiet) {
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(cacheKey()) || 'null'); } catch (e) {}
+    if (cached) { state.board = cached.b; state.loadedAt = cached.at; if (state.view === 'board') renderBoard(true); }
+    else { state.board = null; if (state.view === 'board') renderBoard(true); }
+  } else if ($('freshText')) $('freshText').textContent = 'Updating\u2026';
+  return call('dash.board', { year: state.year, month: state.month }).then(function (b) {
+    if (seq !== state.seq) return;
+    state.board = b; state.me = b.me; state.loadedAt = Date.now();
+    try { sessionStorage.setItem(cacheKey(), JSON.stringify({ b: b, at: state.loadedAt })); } catch (e) {}
+    $('who').hidden = false;
+    $('who').innerHTML = esc(b.me.name) + ' \u00b7 ' + esc(b.me.level === 'View' ? 'View only' : b.me.level === 'Approve' ? 'Can approve' : 'Administrator')
+      + (b.me.scope && b.me.scope.toLowerCase() !== 'all' ? ' \u00b7 ' + esc(b.me.scope) : '') + '<button id="out">Sign out</button>';
+    $('out').onclick = signOut;
+    $('tabs').hidden = false; $('tabStaff').hidden = b.me.level !== 'Admin';
+    if (state.view === 'board') renderBoard(false);
+  }).catch(function (e) {
+    if (e.quiet || seq !== state.seq) return;
+    var i = e.info || {};
+    if (/^RS-10[1-4]/.test(String(i.code || i.ref || ''))) return gate(i.todo || i.title);
+    if (state.view !== 'board') return;
+    if (!state.board) app.innerHTML = periodBar() + '<div class="note err"><b>' + esc(i.title || 'Something went wrong') + '.</b> ' + esc(i.todo || 'Reload the page and try again.') + '</div>';
+    else if ($('freshText')) $('freshText').textContent = 'Could not update';
+    wirePeriod(); showError(e);
+  });
+}
+
+function periodBar(loading) {
+  return '<div class="period"><button class="step" id="prev" aria-label="Previous month">\u2039</button>'
+    + '<h1>' + MONTHS[state.month - 1] + ' ' + state.year + '</h1>'
+    + '<button class="step" id="next" aria-label="Next month">\u203a</button>'
+    + '<div class="fresh"><span id="freshText">' + (loading ? 'Loading\u2026' : state.loadedAt ? 'Updated ' + ago(state.loadedAt) : '') + '</span>'
+    + '<button class="btn" id="reload">Refresh</button></div></div>';
+}
+function wirePeriod() {
+  var move = function (d) { var m = state.month + d, y = state.year; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; }
+    state.month = m; state.year = y; state.filter = ''; loadBoard(); };
+  if ($('prev')) $('prev').onclick = function () { move(-1); };
+  if ($('next')) $('next').onclick = function () { move(1); };
+  if ($('reload')) $('reload').onclick = function () { loadBoard(true); };
+}
+
+function renderBoard(loading) {
+  var b = state.board;
+  if (!b) { app.innerHTML = periodBar(true) + '<div class="skel"><div class="bar" style="height:6px"></div></div>' + skeleton(); wirePeriod(); return; }
+  var myName = String((b.me && b.me.name) || '').trim().toLowerCase();
+  var mineAll = b.rows.filter(function (r) { return myName && String(r.coach || '').trim().toLowerCase() === myName; });
+  if (state.mine === null) state.mine = mineAll.length > 0;
+  if (!mineAll.length) state.mine = false;
+  var rows = state.mine ? mineAll : b.rows;
+  var started = rows.filter(function (r) { return laneOf(r.stage) !== 'none'; });
+  var idle = rows.filter(function (r) { return laneOf(r.stage) === 'none'; });
+  var find = state.find.trim().toLowerCase();
+  var match = function (r) { return !find || r.client.toLowerCase().indexOf(find) >= 0; };
+  var html = periodBar(loading);
+  var ready = started.filter(function (r) { return laneOf(r.stage) === 'ready'; }).length;
+  html += '<p class="summary">' + (mineAll.length ? '<span class="scope" role="group" aria-label="Whose clients">'
+      + '<button data-mine="1" class="' + (state.mine ? 'on' : '') + '" aria-pressed="' + state.mine + '">My clients ' + mineAll.length + '</button>'
+      + '<button data-mine="0" class="' + (state.mine ? '' : 'on') + '" aria-pressed="' + !state.mine + '">Everyone ' + b.rows.length + '</button></span> ' : '')
+    + (started.length ? esc(started.length + ' of ' + rows.length + ' started' + (ready ? ', ' + ready + ' ready to approve.' : '.'))
+                      : esc('None of ' + (state.mine ? 'your ' : 'the ') + rows.length + ' clients have started ' + MONTHS[b.month - 1] + ' yet.')) + '</p>';
+  if (!b.sendEnabled) html += '<div class="note info">Draft mode. Approving saves the email as a draft in the Rising Stock Gmail. Nothing is sent to clients.</div>';
+
+  if (started.length) {
+    var counts = LANES.map(function (l) { return started.filter(function (r) { return laneOf(r.stage) === l.id; }).length; });
+    html += '<div class="track" aria-hidden="true">' + LANES.map(function (l, i) {
+      return counts[i] ? '<i class="c-' + l.id + (state.filter && state.filter !== l.id ? ' dim' : '') + '" style="flex:' + counts[i] + ' 1 0"></i>' : '';
+    }).join('') + '</div><div class="legend" role="group" aria-label="Where reports stand">' + LANES.map(function (l, i) {
+      return counts[i] ? '<button class="c-' + l.id + (state.filter === l.id ? ' on' : state.filter ? ' dim' : '') + '" data-lane="' + l.id + '" aria-pressed="'
+        + (state.filter === l.id) + '"><b>' + counts[i] + '</b>' + esc(l.title) + '</button>' : '';
+    }).join('') + '</div>';
+  } else {
+    html += '<div class="howto">'
+      + '<div><b>1</b><h3>Rep uploads statements</h3><p>Bank and card CSV exports plus the commission PDFs, through the <a href="' + FORM_URL + '" target="_blank" rel="noopener">staff form</a>.</p></div>'
+      + '<div><b>2</b><h3>Client answers</h3><p>Within 15 minutes the client gets their categorizer. Progress shows here as they fill it in.</p></div>'
+      + '<div><b>3</b><h3>You approve</h3><p>The finished report lands here. Check it, then approve to send it.</p></div></div>';
+  }
+  html += '<div class="tools"><input id="find" type="search" placeholder="Find a client" value="' + esc(state.find) + '" aria-label="Find a client">'
+    + (state.filter ? '<button class="link" id="clear">Show all stages</button>' : '') + '</div>';
+
+  var shown = 0;
+  LANES.forEach(function (l) {
+    if (state.filter && state.filter !== l.id) return;
+    var rows = started.filter(function (r) { return laneOf(r.stage) === l.id && match(r); })
+      .sort(function (a, c) { return (a.callAt || '9') < (c.callAt || '9') ? -1 : (a.callAt || '9') > (c.callAt || '9') ? 1 : a.client.localeCompare(c.client); });
+    if (!rows.length) return;
+    shown += rows.length;
+    html += '<section class="group c-' + l.id + '"><h2><span>' + esc(l.title) + '</span>' + (l.hint ? '<em>' + esc(l.hint) + '</em>' : '') + '</h2>'
+      + rows.map(item).join('') + '</section>';
+  });
+  if (started.length && !shown) html += '<p class="empty">No client matches. Clear the search or pick another stage.</p>';
+
+  var idleShown = idle.filter(match).sort(function (a, c) { return a.client.localeCompare(c.client); });
+  if (idleShown.length && !state.filter && !started.length) {
+    html += '<section class="waiting"><h2>Waiting for statements<em>' + idleShown.length + '</em></h2><div class="people">'
+      + idleShown.map(function (r) { return '<div>' + esc(r.client) + '<span>' + esc(r.role || '') + '</span></div>'; }).join('') + '</div></section>';
+  } else if (idleShown.length && !state.filter) {
+    html += '<section class="group quiet"><details' + (find ? ' open' : '') + '><summary>Waiting for statements (' + idleShown.length + ')</summary>'
+      + '<div class="names">' + idleShown
+          .map(function (r) { return '<div>' + esc(r.client) + '</div>'; }).join('') + '</div></details></section>';
+  }
+  app.innerHTML = html;
+  wirePeriod();
+  document.querySelectorAll('.legend button').forEach(function (el) { el.onclick = function () { state.filter = state.filter === el.dataset.lane ? '' : el.dataset.lane; renderBoard(false); }; });
+  document.querySelectorAll('button[data-mine]').forEach(function (el) { el.onclick = function () { state.mine = el.dataset.mine === '1'; state.filter = ''; renderBoard(false); }; });
+  if ($('clear')) $('clear').onclick = function () { state.filter = ''; renderBoard(false); };
+  $('find').oninput = function (e) { state.find = e.target.value; var pos = e.target.selectionStart; renderBoard(false); var f = $('find'); f.focus(); f.setSelectionRange(pos, pos); };
+  document.querySelectorAll('button[data-approve]').forEach(function (el) { el.onclick = function () { askApprove(el.dataset.approve); }; });
+}
+
+function item(r) {
+  var lane = laneOf(r.stage), total = Number(r.total) || 0, open = Number(r.open) || 0;
+  var left = '<div><div class="name">' + esc(r.client) + '</div><div class="sub">' + esc([r.role, r.region, r.coach && 'Coach ' + r.coach].filter(Boolean).join(' \u00b7 ')) + '</div>'
+    + (r.callAt ? '<div class="sub">Call ' + esc(when(r.callAt)) + '</div>' : '')
+    + (r.warning ? '<div class="sub warn">' + esc(r.warning) + '</div>' : '')
+    + (r.note ? '<div class="sub">' + esc(r.note) + '</div>' : '')
+    + (money(r.balance) ? '<div class="sub warn">Balance owed ' + money(r.balance) + '</div>' : '') + '</div>';
+  var mid = '<div>';
+  if (lane === 'client' && total) {
+    var done = total - open, pct = Math.round(100 * done / total);
+    mid += '<div class="sub">' + done + ' of ' + total + ' rows answered</div><div class="meter' + (pct === 100 ? ' full' : '') + '"><i style="width:' + pct + '%"></i></div>';
+  }
+  var links = [link(r.report, 'Open report'), link(r.categorizer, 'Categorizer')].filter(Boolean).join('');
+  mid += '<div class="links"' + (lane === 'client' && total ? ' style="margin-top:8px"' : '') + '>' + (links || '<span class="sub">No files yet</span>') + '</div></div>';
+  var act = '';
+  if (r.approvedBy) act = '<span class="tag ok">' + esc(r.emailStatus || 'Approved') + '</span><div class="sub">' + esc(r.approvedBy.replace(/\s*<.*>$/, '')) + ', ' + esc(when(r.approvedAt)) + '</div>';
+  else if (r.canApprove && lane === 'ready') act = '<button class="btn go" data-approve="' + esc(r.key) + '">Approve</button>';
+  else if (lane === 'ready') act = '<span class="sub">Someone else approves this</span>';
+  else if (lane === 'stop') act = '<span class="tag stop">' + esc(r.stage) + '</span>';
+  else if (lane === 'done') act = '<span class="tag ok">' + esc(r.stage) + '</span>';
+  var check = r.check && lane === 'ready' ? '<div class="check"><b>Check ' + r.check.split('\n').length + ' line(s) before approving.</b> The system placed these on its best guess.'
+    + '<pre>' + esc(r.check) + '</pre>If one is wrong, fix it in the report sheet, then approve.</div>' : '';
+  return '<div class="item">' + left + mid + '<div class="act">' + act + '</div>' + check + '</div>';
+}
+
+function askApprove(key) {
+  var r = state.board.rows.filter(function (x) { return x.key === key; })[0];
+  if (!r) return;
+  var period = MONTHS[state.board.month - 1] + ' ' + state.board.year, send = state.board.sendEnabled;
+  $('dlgTitle').textContent = (send ? 'Send ' : 'Approve ') + r.client + '\u2019s ' + period + ' report?';
+  $('dlgBody').innerHTML = '<p>' + (link(r.report, 'Open the report') || 'Open the report') + ' and check it first.</p><p>'
+    + (send ? 'Approving emails it to ' + esc(r.client) + ' right away' + (r.coach ? ', with ' + esc(r.coach) + ' and the account rep copied' : '') + '. It cannot be unsent.'
+            : 'Approving records your approval and saves the email as a draft in the Rising Stock Gmail.')
+    + '</p>' + (r.check ? '<p class="sub warn">' + r.check.split('\n').length + ' line(s) were placed on a best guess. Make sure you checked them.</p>' : '')
+    + '<p class="sub">Your name and the time are recorded with this exact version of the report.</p>';
+  var d = $('dlg'), yes = $('dlgYes'), label = send ? 'Approve and send' : 'Approve';
+  yes.disabled = false; yes.textContent = label;
+  $('dlgNo').onclick = function () { d.close(); };
+  yes.onclick = function () {
+    yes.disabled = true; yes.textContent = send ? 'Sending\u2026' : 'Approving\u2026';
+    call('dash.approve', { key: key, fingerprint: r.fingerprint }).then(function (o) {
+      d.close(); toast(o.stage === 'Sent' ? 'Sent to ' + r.client : 'Approved. Draft saved for ' + r.client); loadBoard(true); })
+      .catch(function (e) { d.close(); showError(e); loadBoard(true); });
+  };
+  d.showModal();
+}
+
+var EXAMPLES = {"request": {"subject": "November 2026: 22 transactions need your category", "body": "Hi Jordan,\n\nWe are putting together your November 2026 report and need your help with 22 transactions we could not place with confidence.\n\nYour categorizer is here:\n[Categorizer link]\n\nEach row shows the date, the source, the item and the amount, plus our best guess. Pick a category from the dropdown for each row. When every row has one, click this button to let us know:\n[I'm done button]\n\nWhen the same store shows up more than once, the SAME STORE column says so: answer one of those rows and the others fill in for you. Change any that should be different.\n\nIt usually takes a few minutes. Reply to this email if anything looks off.\n\nRising Stock\n"}, "r1": {"subject": "Reminder: your November 2026 categorizer", "body": "Hi Jordan,\n\nA quick reminder that your November 2026 categorizer is still open. 9 of 22 rows still need a category.\n\nYour categorizer is here:\n[Categorizer link]\n\nIt usually takes a few minutes.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r2": {"subject": "Checking in on your November 2026 categorizer", "body": "Hi Jordan,\n\nChecking in on your November 2026 categorizer. 9 of 22 rows still need a category, and we are holding your report until they are filled in.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf a row is unclear, pick the closest category or reply with a note and we will sort it out.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r3": {"subject": "Your November 2026 report is on hold", "body": "Hi Jordan,\n\nYour November 2026 report is on hold. We cannot finish it without your input on the 9 of 22 rows still open in your categorizer.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf it is easier, reply to this email and your account rep will walk through the rows with you.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r4": {"subject": "Still waiting on your November 2026 categorizer", "body": "Hi Jordan,\n\nThis is reminder number 4. Your November 2026 report is still on hold for the 9 of 22 rows open in your categorizer.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf now is a bad time, reply and tell us when works. Your account rep has also been asked to follow up with you directly.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "incomplete": {"subject": "Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0) - INCOMPLETE", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nThis report is marked INCOMPLETE: 4 transaction(s) were not categorized before your coaching call, so they are left out of the totals.\n\nFinish them in your categorizer:\n[Categorizer link]\n\nThen click this button and we will send you the updated report:\n[I'm done button]\n\nRising Stock\n"}, "report": {"subject": "Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0)", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nRising Stock\n"}, "updated": {"subject": "UPDATED: Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0)", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nRising Stock\n"}};
+function mail(key, label) {
+  var m = EXAMPLES[key];
+  return '<details><summary>' + esc(label || 'See the email') + '</summary><div class="mail"><div class="subj"><small>Subject</small>' + esc(m.subject) + '</div><pre>'
+    + esc(m.body) + '</pre></div></details>';
+}
+function renderGuide(part) {
+  part = part || 'coach';
+  var parts = { coach: 'Coaches', rep: 'Account reps', client: 'What clients get' };
+  var html = '<div class="guide"><h1>How it works</h1><p class="lede">Each month moves the same way. Pick your job below.</p>'
+    + '<div class="jump" role="group" aria-label="Pick a part">' + Object.keys(parts).map(function (k) {
+        return '<button data-part="' + k + '" class="' + (k === part ? 'on' : '') + '" aria-pressed="' + (k === part) + '">' + parts[k] + '</button>'; }).join('') + '</div>';
+
+  if (part === 'coach') html += '<section class="part"><h2>Coaches</h2><p class="who-line">You hold the call and approve the report.</p><ol class="steps">'
+    + '<li><b>Add the Rising Stock Gmail to every call invite.</b><span>Use risingstockinc@gmail.com. Invite the client with the same email we have on file. This is how the system knows when the call is.</span></li>'
+    + '<li><b>Wait for the report.</b><span>You do not need to do anything while the client answers. You can watch their progress on the Reports page.</span></li>'
+    + '<li><b>Check the report.</b><span>When it says Ready to approve, open it. If it lists lines to check, look at those first. Fix any wrong one in the report sheet.</span></li>'
+    + '<li><b>Click Approve.</b><span>The report goes to the client right away. You and the rep are copied.</span></li>'
+    + '<li><b>Hold the call.</b><span>Go over the report together.</span></li></ol>'
+    + '<p class="tip">No invite means no deadline. The client still gets reminders, but no report goes out before the call.</p></section>';
+
+  if (part === 'rep') html += '<section class="part"><h2>Account reps</h2><p class="who-line">You get the files in and help the client.</p><ol class="steps">'
+    + '<li><b>Get the client\u2019s files for the month.</b><span>Bank and card exports as CSV. Commission statements as PDF. A PDF bank statement will not work.</span></li>'
+    + '<li><b>Upload them on the <a href="' + FORM_URL + '" target="_blank" rel="noopener">staff form</a>.</b><span>Pick the client and the month. Attach every file. Within 15 minutes the client gets their categorizer.</span></li>'
+    + '<li><b>Answer the client.</b><span>You are copied on every email, and their replies come to you. Help them with any row they are stuck on.</span></li>'
+    + '<li><b>Place the lines only the team can place.</b><span>When a report shows With the team, a few lines need you. Put them in the report sheet.</span></li>'
+    + '<li><b>Forgot a file?</b><span>Upload it on the form again for the same month. The system adds the new rows.</span></li></ol>'
+    + '<p class="tip">If something goes wrong, the system emails a short alert that says what to do. It always has a reference number.</p></section>';
+
+  if (part === 'client') html += '<section class="part"><h2>What clients get</h2><p class="who-line">All emails come from the Rising Stock Gmail. The rep and coach are copied. Click any one to see it.</p><ol class="tl">'
+    + '<li style="--c:var(--client)"><div class="when">Day 0, within 15 minutes of the upload</div><div class="what">Their categorizer</div>'
+    + '<div class="why">A sheet with the rows we could not place. They pick a category for each one, then click I\u2019m done.</div>' + mail('request') + '</li>'
+    + '<li style="--c:var(--client)"><div class="when">Day 2</div><div class="what">Reminder 1</div><div class="why">Only if rows are still empty.</div>' + mail('r1') + '</li>'
+    + '<li style="--c:var(--client)"><div class="when">Day 4</div><div class="what">Reminder 2</div><div class="why">Says the report is waiting on them.</div>' + mail('r2') + '</li>'
+    + '<li style="--c:var(--client)"><div class="when">Day 7</div><div class="what">Reminder 3</div><div class="why">Says the report is on hold. Offers help from the rep.</div>' + mail('r3') + '</li>'
+    + '<li style="--c:var(--client)"><div class="when">Then every 3 days</div><div class="what">More reminders</div><div class="why">Until they finish. The rep is asked to reach out.</div>' + mail('r4', 'See reminder 4') + '</li>'
+    + '<li style="--c:var(--stop)"><div class="when">24 hours before the call</div><div class="what">INCOMPLETE report, if they are not done</div>'
+    + '<div class="why">Goes out on its own so the call can still happen. Empty rows are left out of the totals. It never holds a guess.</div>' + mail('incomplete') + '</li>'
+    + '<li style="--c:var(--done)"><div class="when">When they finish</div><div class="what">Their report</div><div class="why">Sent after the coach clicks Approve.</div>' + mail('report') + '</li>'
+    + '<li style="--c:var(--done)"><div class="when">If they finish after an INCOMPLETE report</div><div class="what">UPDATED report</div><div class="why">Also sent after the coach approves.</div>' + mail('updated') + '</li>'
+    + '</ol><p class="tip">Reports only clients have no call. Their INCOMPLETE report goes out on the 28th instead.</p></section>';
+
+  html += '</div>';
+  app.innerHTML = html;
+  document.querySelectorAll('button[data-part]').forEach(function (el) { el.onclick = function () { renderGuide(el.dataset.part); }; });
+}
+
+// ------------------------------------------------------------------ staff access (administrators)
+function loadStaff() {
+  app.innerHTML = skeleton();
+  call('dash.staff').then(function (o) { state.staff = o.staff; renderStaff(); }).catch(function (e) { if (!e.quiet) { app.innerHTML = '<div class="note err">' + esc((e.info && e.info.title) || 'Could not load staff access') + '</div>'; showError(e); } });
+}
+function renderStaff(msg, err) {
+  var html = (msg ? '<div class="note ' + (err ? 'err' : 'info') + '">' + esc(msg) + '</div>' : '')
+    + '<div class="form"><div><label for="sEmail">Their Google account email</label><input id="sEmail" type="email" placeholder="name@gmail.com"></div>'
+    + '<div><label for="sName">Name</label><input id="sName"></div>'
+    + '<div><label for="sLevel">Access</label><select id="sLevel"><option value="View">View only</option><option value="Approve">Can approve</option><option value="Admin">Administrator</option></select></div>'
+    + '<div><label for="sScope">Which clients</label><input id="sScope" value="All"></div>'
+    + '<div><button class="btn go" id="sSave">Save person</button></div></div>'
+    + '<p class="sub" style="max-width:70ch">New people get an email with the link. Which clients is <b>All</b>, or a list such as <b>Region: Midwest; Type: DM; Client: Aiden Scharnott</b>. View only sees reports. Can approve also approves them. Administrators also manage this list.</p>'
+    + '<div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Access</th><th>Which clients</th><th>Status</th><th></th></tr></thead><tbody>'
+    + state.staff.map(function (s, i) {
+        return '<tr><td>' + esc(s.name) + '</td><td>' + esc(s.email) + '</td><td>' + esc({ View: 'View only', Approve: 'Can approve', Admin: 'Administrator' }[s.level] || s.level) + '</td><td>' + esc(s.scope) + '</td>'
+          + '<td>' + (s.active ? '<span class="tag ok">Active</span>' : '<span class="tag gray">Removed</span>') + '</td>'
+          + '<td style="white-space:nowrap"><button class="btn" data-edit="' + i + '">Edit</button> <button class="btn" data-toggle="' + i + '">' + (s.active ? 'Remove' : 'Restore') + '</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  app.innerHTML = html;
+  var save = function (s) {
+    call('dash.saveStaff', { staff: s }).then(function (o) {
+      state.staff = o.staff;
+      var w = o.welcome;
+      if (!w) return renderStaff('Saved ' + s.email + '.');
+      if (w.state === 'sent') { toast('Welcome email sent to ' + w.to); return renderStaff('Saved ' + s.email + '. We emailed them the link and which Google account to use.'); }
+      if (w.state === 'already') return renderStaff('Saved ' + s.email + '. They already got a welcome email today.');
+      renderStaff('Saved ' + s.email + ', but the welcome email did not send. ' + (w.why || '') + ' Send them this link yourself: ' + location.origin + location.pathname, true);
+    })
+      .catch(function (e) { if (e.quiet) return; renderStaff((e.info && e.info.title) || e.message, true); showError(e); });
+  };
+  $('sSave').onclick = function () { save({ email: $('sEmail').value, name: $('sName').value, level: $('sLevel').value, scope: $('sScope').value, active: true }); };
+  document.querySelectorAll('button[data-edit]').forEach(function (el) { el.onclick = function () {
+    var s = state.staff[el.dataset.edit]; $('sEmail').value = s.email; $('sName').value = s.name; $('sLevel').value = s.level; $('sScope').value = s.scope; $('sEmail').focus();
+  }; });
+  document.querySelectorAll('button[data-toggle]').forEach(function (el) { el.onclick = function () {
+    var s = Object.assign({}, state.staff[el.dataset.toggle]); s.active = !s.active; save(s);
+  }; });
+}
+
+// Each part of the site has its own address: / (reports), /how-it-works, /staff.
+var PATHS = { board: '/', guide: '/how-it-works', staff: '/staff' };
+function viewFromPath() {
+  var p = location.pathname.replace(/\/+$/, '').toLowerCase();
+  return p === '/how-it-works' ? 'guide' : p === '/staff' ? 'staff' : 'board';
+}
+function show(view, push) {
+  state.view = view;
+  document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x.dataset.view === view); });
+  var want = PATHS[view];
+  if (location.pathname !== want) history[push ? 'pushState' : 'replaceState'](null, '', want + location.hash);
+  document.title = { board: 'Rising Stock reports', guide: 'How it works - Rising Stock reports', staff: 'Staff access - Rising Stock reports' }[view];
+  if (view === 'staff') loadStaff(); else if (view === 'guide') renderGuide(); else loadBoard();
+}
+document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { show(b.dataset.view, true); }; });
+window.addEventListener('popstate', function () { if (tokenGood()) show(viewFromPath(), false); });
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === '/' && $('find') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); $('find').focus(); }
+});
+function start() {
+  var view = viewFromPath();
+  if (view !== 'board') loadBoard();      // fills in who is signed in and the tabs; draws only on the reports view
+  show(view, false);
+}
+
+// Reports are for the month that just ended, so that is the month the page opens on.
+(function () {
+  var now = new Date(), m = now.getMonth(), y = now.getFullYear();
+  if (m === 0) { m = 12; y--; }
+  state.month = m; state.year = y;
+  try { var saved = sessionStorage.getItem('rs.tok'); if (saved) keepToken(saved); } catch (e) {}
+  if (tokenGood()) start(); else gate();
+})();
+setInterval(function () { if ($('freshText') && state.loadedAt && !/Updating|Loading/.test($('freshText').textContent)) $('freshText').textContent = 'Updated ' + ago(state.loadedAt); }, 30000);
+</script>
+</body>
+</html>
