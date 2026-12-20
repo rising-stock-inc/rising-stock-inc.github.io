@@ -506,8 +506,18 @@ function mail(key, label) {
   return '<details><summary>' + esc(label || 'See the email') + '</summary><div class="mail"><div class="subj"><small>Subject</small>' + esc(m.subject) + '</div><pre>'
     + esc(m.body) + '</pre></div></details>';
 }
-function renderGuide(part) {
-  part = part || 'coach';
+var PARTS = { coach: 'coaches', rep: 'account-reps', client: 'what-clients-get' };
+function partFromPath() {
+  var slug = location.pathname.replace(/\/+$/, '').toLowerCase().split('/')[2] || '';
+  for (var k in PARTS) if (PARTS[k] === slug) return k;
+  return 'coach';
+}
+function renderGuide(part, push) {
+  part = part || partFromPath();
+  // a click on a section button gives it its own address; opening a page keeps the address it came in on
+  var slug = location.pathname.replace(/\/+$/, '').toLowerCase().split('/')[2];
+  if (!push && slug && PARTS[part] !== slug) history.replaceState(null, '', '/how-it-works');   // a section that does not exist
+  if (push && location.pathname !== '/how-it-works/' + PARTS[part]) history.pushState(null, '', '/how-it-works/' + PARTS[part]);
   var parts = { coach: 'Coaches', rep: 'Account reps', client: 'What clients get' };
   var html = '<div class="guide"><h1>How it works</h1><p class="lede">Each month moves the same way. Pick your job below.</p>'
     + '<div class="jump" role="group" aria-label="Pick a part">' + Object.keys(parts).map(function (k) {
@@ -544,7 +554,7 @@ function renderGuide(part) {
 
   html += '</div>';
   app.innerHTML = html;
-  document.querySelectorAll('button[data-part]').forEach(function (el) { el.onclick = function () { renderGuide(el.dataset.part); }; });
+  document.querySelectorAll('button[data-part]').forEach(function (el) { el.onclick = function () { renderGuide(el.dataset.part, true); }; });
 }
 
 // ------------------------------------------------------------------ staff access (administrators)
@@ -591,12 +601,13 @@ function renderStaff(msg, err) {
 var PATHS = { board: '/', guide: '/how-it-works', staff: '/staff' };
 function viewFromPath() {
   var p = location.pathname.replace(/\/+$/, '').toLowerCase();
-  return p === '/how-it-works' ? 'guide' : p === '/staff' ? 'staff' : 'board';
+  return p === '/how-it-works' || p.indexOf('/how-it-works/') === 0 ? 'guide' : p === '/staff' ? 'staff' : 'board';
 }
 function show(view, push) {
   state.view = view;
   document.querySelectorAll('.tabs button').forEach(function (x) { x.classList.toggle('on', x.dataset.view === view); });
   var want = PATHS[view];
+  if (view === 'guide' && !push && viewFromPath() === 'guide') want = location.pathname;   // keep /how-it-works/<section>
   if (location.pathname !== want) history[push ? 'pushState' : 'replaceState'](null, '', want + location.hash);
   document.title = { board: 'Rising Stock reports', guide: 'How it works - Rising Stock reports', staff: 'Staff access - Rising Stock reports' }[view];
   if (view === 'staff') loadStaff(); else if (view === 'guide') renderGuide(); else loadBoard();
