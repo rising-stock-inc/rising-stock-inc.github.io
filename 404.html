@@ -560,15 +560,14 @@ function renderGuide(part, push) {
   if (part === 'coach') html += '<section class="part"><h2>Coaches</h2><p class="who-line">You hold the call and approve the report.</p><ol class="steps">'
     + '<li><b>Add the Rising Stock Gmail to every call invite.</b><span>Use risingstockinc@gmail.com. Invite the client with the same email we have on file. This is how the system knows when the call is.</span></li>'
     + '<li><b>Wait for the report.</b><span>You do not need to do anything while the client answers. You can watch their progress on the Reports page.</span></li>'
-    + '<li><b>Check the report.</b><span>When it says Ready to approve, open it. If it lists lines to check, look at those first. Fix any wrong one in the report sheet.</span></li>'
+    + '<li><b>Check the report.</b><span>When it says Ready to approve, open it. If it lists lines to check, look at those first. It will ask you to type in the Tabs. Fix anything wrong in the report sheet.</span></li>'
     + '<li><b>Click Approve.</b><span>The report goes to the client right away. You and the rep are copied.</span></li>'
     + '<li><b>Hold the call.</b><span>Go over the report together.</span></li></ol>'
     + '<p class="tip">No invite means no deadline. The client still gets reminders, but no report goes out before the call.</p></section>';
 
   if (part === 'rep') html += '<section class="part"><h2>Account reps</h2><p class="who-line">You get the files in and help the client.</p><ol class="steps">'
     + '<li><b>Get the client\u2019s files for the month.</b><span>Bank and card files as CSV. A PDF bank statement will not work.</span></li>'
-    + '<li><b>Get their VectorConnect files.</b><span>Go to the P&amp;L, open Transactions, and click Export Excel. Upload that file as it is. Do not reformat it.</span></li>'
-    + '<li><b>Add the last commission statement PDF of the month.</b><span>It has the Tabs. The Excel file does not. We need Tabs to figure the Monthly Bonus.</span></li>'
+    + '<li><b>Export their month from VectorConnect.</b><span>P&amp;L, Transactions, Export Excel. Leave the file as it is.</span></li>'
     + '<li><b>Upload them on the <a href="' + FORM_URL + '" target="_blank" rel="noopener">staff form</a>.</b><span>Use your Rising Stock staff email. Pick the client and the month. Attach every file. Then the client gets their categorizer.</span></li>'
     + '<li><b>Answer the client.</b><span>You are copied on every email, and their replies come to you. Help them with any row they are stuck on.</span></li>'
     + '<li><b>Place the lines only the team can place.</b><span>When a report shows With the team, a few lines need you. Put them in the report sheet.</span></li>'
