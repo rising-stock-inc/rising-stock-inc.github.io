@@ -149,6 +149,9 @@ main { padding-top: 26px; padding-bottom: 96px; }
 .quiet .names { padding: 8px 0 0; columns: 3 190px; font-size: 14px; color: var(--ink-2); }
 .quiet .names div { break-inside: avoid; padding: 2px 0; }
 .empty { padding: 30px 0; color: var(--ink-2); }
+.nm { background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; }
+.nm:hover { text-decoration: underline; text-decoration-color: #c5cad3; text-underline-offset: 3px; }
+.nm.soft { color: var(--ink-3); }
 
 .skel .bar { height: 14px; border-radius: 7px; background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 37%, #eef0f3 63%); background-size: 400% 100%; animation: sh 1.3s ease infinite; }
 @keyframes sh { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
@@ -302,7 +305,7 @@ function showError(e) {
     + 'Who: ' + ((state.me && state.me.email) || i.who || 'not signed in yet') + '\n' + 'When: ' + new Date().toLocaleString() + '\n'
     + 'Page: ' + (state.view === 'staff' ? 'Staff access' : 'Reports, ' + MONTHS[(state.month || 1) - 1] + ' ' + state.year) + '\n'
     + 'Doing: ' + ({ 'dash.board': 'loading the reports', 'dash.approve': 'approving a report', 'dash.staff': 'loading staff access',
-                     'dash.saveStaff': 'saving staff access' }[e && e.action] || (e && e.action) || 'opening the page') + (args ? ' (' + args + ')' : '');
+                     'dash.saveStaff': 'saving staff access', 'dash.setAuto': 'changing automatic or by hand' }[e && e.action] || (e && e.action) || 'opening the page') + (args ? ' (' + args + ')' : '');
   $('errTitle').textContent = i.title; $('errWhat').textContent = i.what || ''; $('errTodo').textContent = i.todo || '';
   $('errRef').textContent = details;
   var d = $('errDlg');
@@ -393,6 +396,8 @@ function renderBoard(loading) {
   if (state.mine === null) state.mine = mineAll.length > 0;
   if (!mineAll.length) state.mine = false;
   var rows = state.mine ? mineAll : b.rows;
+  var hand = rows.filter(function (r) { return r.byHand; });
+  rows = rows.filter(function (r) { return !r.byHand; });
   var started = rows.filter(function (r) { return laneOf(r.stage) !== 'none'; });
   var idle = rows.filter(function (r) { return laneOf(r.stage) === 'none'; });
   var find = state.find.trim().toLowerCase();
@@ -416,8 +421,8 @@ function renderBoard(loading) {
     }).join('') + '</div>';
   } else {
     html += '<div class="howto">'
-      + '<div><b>1</b><h3>Rep uploads statements</h3><p>Bank and card CSV exports plus the commission PDFs, through the <a href="' + FORM_URL + '" target="_blank" rel="noopener">staff form</a>.</p></div>'
-      + '<div><b>2</b><h3>Client answers</h3><p>Within 15 minutes the client gets their categorizer. Progress shows here as they fill it in.</p></div>'
+      + '<div><b>1</b><h3>Rep uploads statements</h3><p>Bank and card CSV files plus the VectorConnect files, through the <a href="' + FORM_URL + '" target="_blank" rel="noopener">staff form</a>.</p></div>'
+      + '<div><b>2</b><h3>Client answers</h3><p>The client gets their categorizer by email. Progress shows here as they fill it in.</p></div>'
       + '<div><b>3</b><h3>You approve</h3><p>The finished report lands here. Check it, then approve to send it.</p></div></div>';
   }
   html += '<div class="tools"><input id="find" type="search" placeholder="Find a client" value="' + esc(state.find) + '" aria-label="Find a client">'
@@ -438,11 +443,17 @@ function renderBoard(loading) {
   var idleShown = idle.filter(match).sort(function (a, c) { return a.client.localeCompare(c.client); });
   if (idleShown.length && !state.filter && !started.length) {
     html += '<section class="waiting"><h2>Waiting for statements<em>' + idleShown.length + '</em></h2><div class="people">'
-      + idleShown.map(function (r) { return '<div>' + esc(r.client) + '<span>' + esc(r.role || '') + '</span></div>'; }).join('') + '</div></section>';
+      + idleShown.map(function (r) { return '<div>' + nameButton(r) + '<span>' + esc(r.role || '') + '</span></div>'; }).join('') + '</div></section>';
   } else if (idleShown.length && !state.filter) {
     html += '<section class="group quiet"><details' + (find ? ' open' : '') + '><summary>Waiting for statements (' + idleShown.length + ')</summary>'
       + '<div class="names">' + idleShown
-          .map(function (r) { return '<div>' + esc(r.client) + '</div>'; }).join('') + '</div></details></section>';
+          .map(function (r) { return '<div>' + nameButton(r) + '</div>'; }).join('') + '</div></details></section>';
+  }
+  var handShown = hand.filter(match);
+  if (handShown.length && !state.filter) {
+    html += '<section class="group quiet"><details' + (find ? ' open' : '') + '><summary>Done by hand (' + handShown.length + ')</summary><div class="names">'
+      + handShown.sort(function (a, c) { return a.client.localeCompare(c.client); }).map(function (r) { return '<div>' + nameButton(r) + '</div>'; }).join('')
+      + '</div></details></section>';
   }
   app.innerHTML = html;
   wirePeriod();
@@ -450,7 +461,29 @@ function renderBoard(loading) {
   document.querySelectorAll('button[data-mine]').forEach(function (el) { el.onclick = function () { state.mine = el.dataset.mine === '1'; state.filter = ''; renderBoard(false); }; });
   if ($('clear')) $('clear').onclick = function () { state.filter = ''; renderBoard(false); };
   $('find').oninput = function (e) { state.find = e.target.value; var pos = e.target.selectionStart; renderBoard(false); var f = $('find'); f.focus(); f.setSelectionRange(pos, pos); };
+  document.querySelectorAll('button[data-auto]').forEach(function (el) { el.onclick = function () { askAuto(el.dataset.auto); }; });
   document.querySelectorAll('button[data-approve]').forEach(function (el) { el.onclick = function () { askApprove(el.dataset.approve); }; });
+}
+
+function nameButton(r) {
+  return r.canSetAuto ? '<button class="nm" data-auto="' + esc(r.client) + '" title="' + (r.byHand ? 'Put back on automatic' : 'Do this client by hand') + '">' + esc(r.client) + '</button>' : esc(r.client);
+}
+function askAuto(name) {
+  var r = state.board.rows.filter(function (x) { return x.client === name; })[0];
+  if (!r) return;
+  var off = !r.byHand, d = $('dlg'), yes = $('dlgYes'), label = off ? 'Do by hand' : 'Put back on automatic';
+  $('dlgTitle').textContent = off ? 'Do ' + r.client + ' by hand?' : 'Put ' + r.client + ' back on automatic?';
+  $('dlgBody').innerHTML = off ? '<p>Use this for clients with a special setup. The system stops sending them emails, reminders and reports. You do their report yourself.</p><p>Files you upload are still saved in their folder.</p>'
+    : '<p>The system starts sending their emails, reminders and reports again.</p>';
+  yes.disabled = false; yes.textContent = label;
+  $('dlgNo').onclick = function () { d.close(); };
+  yes.onclick = function () {
+    yes.disabled = true; yes.textContent = 'Saving\u2026';
+    call('dash.setAuto', { client: r.client, off: off }).then(function () {
+      d.close(); toast(r.client + (off ? ' is now done by hand' : ' is back on automatic')); loadBoard(true); })
+      .catch(function (e) { d.close(); showError(e); });
+  };
+  d.showModal();
 }
 
 function item(r) {
@@ -465,7 +498,8 @@ function item(r) {
     var done = total - open, pct = Math.round(100 * done / total);
     mid += '<div class="sub">' + done + ' of ' + total + ' rows answered</div><div class="meter' + (pct === 100 ? ' full' : '') + '"><i style="width:' + pct + '%"></i></div>';
   }
-  var links = [link(r.report, 'Open report'), link(r.categorizer, 'Categorizer')].filter(Boolean).join('');
+  var links = [link(r.report, 'Open report'), link(r.categorizer, 'Categorizer'),
+    r.canSetAuto && lane !== 'done' ? '<button class="nm soft" data-auto="' + esc(r.client) + '">Do by hand</button>' : ''].filter(Boolean).join('');
   mid += '<div class="links"' + (lane === 'client' && total ? ' style="margin-top:8px"' : '') + '>' + (links || '<span class="sub">No files yet</span>') + '</div></div>';
   var act = '';
   if (r.approvedBy) act = '<span class="tag ok">' + esc(r.emailStatus || 'Approved') + '</span><div class="sub">' + esc(r.approvedBy.replace(/\s*<.*>$/, '')) + ', ' + esc(when(r.approvedAt)) + '</div>';
@@ -500,7 +534,7 @@ function askApprove(key) {
   d.showModal();
 }
 
-var EXAMPLES = {"request": {"subject": "November 2026: 22 transactions need your category", "body": "Hi Jordan,\n\nWe are putting together your November 2026 report and need your help with 22 transactions we could not place with confidence.\n\nYour categorizer is here:\n[Categorizer link]\n\nEach row shows the date, the source, the item and the amount, plus our best guess. Pick a category from the dropdown for each row. When every row has one, click this button to let us know:\n[I'm done button]\n\nWhen the same store shows up more than once, the SAME STORE column says so: answer one of those rows and the others fill in for you. Change any that should be different.\n\nIt usually takes a few minutes. Reply to this email if anything looks off.\n\nRising Stock\n"}, "r1": {"subject": "Reminder: your November 2026 categorizer", "body": "Hi Jordan,\n\nA quick reminder that your November 2026 categorizer is still open. 9 of 22 rows still need a category.\n\nYour categorizer is here:\n[Categorizer link]\n\nIt usually takes a few minutes.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r2": {"subject": "Checking in on your November 2026 categorizer", "body": "Hi Jordan,\n\nChecking in on your November 2026 categorizer. 9 of 22 rows still need a category, and we are holding your report until they are filled in.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf a row is unclear, pick the closest category or reply with a note and we will sort it out.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r3": {"subject": "Your November 2026 report is on hold", "body": "Hi Jordan,\n\nYour November 2026 report is on hold. We cannot finish it without your input on the 9 of 22 rows still open in your categorizer.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf it is easier, reply to this email and your account rep will walk through the rows with you.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r4": {"subject": "Still waiting on your November 2026 categorizer", "body": "Hi Jordan,\n\nThis is reminder number 4. Your November 2026 report is still on hold for the 9 of 22 rows open in your categorizer.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf now is a bad time, reply and tell us when works. Your account rep has also been asked to follow up with you directly.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "incomplete": {"subject": "Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0) - INCOMPLETE", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nThis report is marked INCOMPLETE: 4 transaction(s) were not categorized before your coaching call, so they are left out of the totals.\n\nFinish them in your categorizer:\n[Categorizer link]\n\nThen click this button and we will send you the updated report:\n[I'm done button]\n\nRising Stock\n"}, "report": {"subject": "Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0)", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nRising Stock\n"}, "updated": {"subject": "UPDATED: Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0)", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nRising Stock\n"}};
+var EXAMPLES = {"request": {"subject": "November 2026: 22 transactions need your category", "body": "Hi Jordan,\n\nWe are putting together your November 2026 report and need your help with 22 transactions we could not place with confidence.\n\nYour categorizer is here:\n[Categorizer link]\n\nEach row shows the date, the source, the item and the amount, plus our best guess. Pick a category from the dropdown for each row.\n\nNot sure which one to pick? Leave it empty. Write what it was in WHAT WAS IT? and choose Business or Personal next to it. We will take it from there.\n\nWhen every row is done, click this button to let us know:\n[I'm done button]\n\nWhen the same store shows up more than once, the SAME STORE column says so: answer one of those rows and the others fill in for you. Change any that should be different.\n\nIt usually takes a few minutes. Reply to this email if anything looks off.\n\nRising Stock\n"}, "r1": {"subject": "Reminder: your November 2026 categorizer", "body": "Hi Jordan,\n\nA quick reminder that your November 2026 categorizer is still open. 9 of 22 rows still need a category.\n\nYour categorizer is here:\n[Categorizer link]\n\nIt usually takes a few minutes.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r2": {"subject": "Checking in on your November 2026 categorizer", "body": "Hi Jordan,\n\nChecking in on your November 2026 categorizer. 9 of 22 rows still need a category, and we are holding your report until they are filled in.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf a row is unclear, pick the closest category or reply with a note and we will sort it out.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r3": {"subject": "Your November 2026 report is on hold", "body": "Hi Jordan,\n\nYour November 2026 report is on hold. We cannot finish it without your input on the 9 of 22 rows still open in your categorizer.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf it is easier, reply to this email and your account rep will walk through the rows with you.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "r4": {"subject": "Still waiting on your November 2026 categorizer", "body": "Hi Jordan,\n\nThis is reminder number 4. Your November 2026 report is still on hold for the 9 of 22 rows open in your categorizer.\n\nYour categorizer is here:\n[Categorizer link]\n\nIf now is a bad time, reply and tell us when works. Your account rep has also been asked to follow up with you directly.\n\nWhen every row has a category, click this button:\n[I'm done button]\n\nRising Stock\n"}, "incomplete": {"subject": "Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0) - INCOMPLETE", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nThis report is marked INCOMPLETE: 4 transaction(s) were not categorized before your coaching call, so they are left out of the totals.\n\nFinish them in your categorizer:\n[Categorizer link]\n\nThen click this button and we will send you the updated report:\n[I'm done button]\n\nRising Stock\n"}, "report": {"subject": "Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0)", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nRising Stock\n"}, "updated": {"subject": "UPDATED: Smith, J. - Nov '26 P&L / Coaching Call: Dec 26th at 10:00 AM CT (balance: $0)", "body": "Hi Jordan,\n\nYour November 2026 report is ready: [Report link] Kuvaal is copied so you can review it together.\n\nReply to this email with any questions or corrections.\n\nRising Stock\n"}};
 function mail(key, label) {
   var m = EXAMPLES[key];
   return '<details><summary>' + esc(label || 'See the email') + '</summary><div class="mail"><div class="subj"><small>Subject</small>' + esc(m.subject) + '</div><pre>'
@@ -532,16 +566,19 @@ function renderGuide(part, push) {
     + '<p class="tip">No invite means no deadline. The client still gets reminders, but no report goes out before the call.</p></section>';
 
   if (part === 'rep') html += '<section class="part"><h2>Account reps</h2><p class="who-line">You get the files in and help the client.</p><ol class="steps">'
-    + '<li><b>Get the client\u2019s files for the month.</b><span>Bank and card exports as CSV. Commission statements as PDF. A PDF bank statement will not work.</span></li>'
-    + '<li><b>Upload them on the <a href="' + FORM_URL + '" target="_blank" rel="noopener">staff form</a>.</b><span>Pick the client and the month. Attach every file. Within 15 minutes the client gets their categorizer.</span></li>'
+    + '<li><b>Get the client\u2019s files for the month.</b><span>Bank and card files as CSV. A PDF bank statement will not work.</span></li>'
+    + '<li><b>Get their VectorConnect files.</b><span>Go to the P&amp;L, open Transactions, and click Export Excel. Upload that file as it is. Do not reformat it.</span></li>'
+    + '<li><b>Add the last commission statement PDF of the month.</b><span>It has the Tabs. The Excel file does not. We need Tabs to figure the Monthly Bonus.</span></li>'
+    + '<li><b>Upload them on the <a href="' + FORM_URL + '" target="_blank" rel="noopener">staff form</a>.</b><span>Use your Rising Stock staff email. Pick the client and the month. Attach every file. Then the client gets their categorizer.</span></li>'
     + '<li><b>Answer the client.</b><span>You are copied on every email, and their replies come to you. Help them with any row they are stuck on.</span></li>'
     + '<li><b>Place the lines only the team can place.</b><span>When a report shows With the team, a few lines need you. Put them in the report sheet.</span></li>'
-    + '<li><b>Forgot a file?</b><span>Upload it on the form again for the same month. The system adds the new rows.</span></li></ol>'
+    + '<li><b>Forgot a file?</b><span>Upload it on the form again for the same month. The system adds the new rows.</span></li>'
+    + '<li><b>Client with a special setup?</b><span>On the Reports page, click their name and pick Do by hand. The system leaves them alone.</span></li></ol>'
     + '<p class="tip">If something goes wrong, the system emails a short alert that says what to do. It always has a reference number.</p></section>';
 
   if (part === 'client') html += '<section class="part"><h2>What clients get</h2><p class="who-line">All emails come from the Rising Stock Gmail. The rep and coach are copied. Click any one to see it.</p><ol class="tl">'
-    + '<li style="--c:var(--client)"><div class="when">Day 0, within 15 minutes of the upload</div><div class="what">Their categorizer</div>'
-    + '<div class="why">A sheet with the rows we could not place. They pick a category for each one, then click I\u2019m done.</div>' + mail('request') + '</li>'
+    + '<li style="--c:var(--client)"><div class="when">Day 0, after the upload</div><div class="what">Their categorizer</div>'
+    + '<div class="why">A sheet with the rows we could not place. They pick a category for each one. If they are not sure, they write what it was and pick Business or Personal. Then they click I\u2019m done.</div>' + mail('request') + '</li>'
     + '<li style="--c:var(--client)"><div class="when">Day 2</div><div class="what">Reminder 1</div><div class="why">Only if rows are still empty.</div>' + mail('r1') + '</li>'
     + '<li style="--c:var(--client)"><div class="when">Day 4</div><div class="what">Reminder 2</div><div class="why">Says the report is waiting on them.</div>' + mail('r2') + '</li>'
     + '<li style="--c:var(--client)"><div class="when">Day 7</div><div class="what">Reminder 3</div><div class="why">Says the report is on hold. Offers help from the rep.</div>' + mail('r3') + '</li>'
